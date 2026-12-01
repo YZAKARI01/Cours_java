@@ -612,6 +612,7 @@ Non, pas avec l'URL `jdbc:h2:mem:products-db`, car la base est en mémoire.
 
 Bootstrap fournit des composants et des classes CSS pour construire une interface Web responsive.
 
+### Q
 ---
 
 ## 12. Points importants à connaître avant la présentation
