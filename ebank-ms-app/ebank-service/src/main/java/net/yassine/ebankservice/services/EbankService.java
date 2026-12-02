@@ -1,6 +1,8 @@
 package net.yassine.ebankservice.services;
 
 import net.yassine.ebankservice.entities.BankAccount;
+import net.yassine.ebankservice.feign.CustomerRestClient;
+import net.yassine.ebankservice.model.Customer;
 import net.yassine.ebankservice.repository.BankAccountRepository;
 import org.springframework.stereotype.Service;
 
@@ -11,22 +13,31 @@ import java.util.UUID;
 @Service
 public class EbankService {
     private BankAccountRepository accountRepository;
+    private CustomerRestClient customerRestClient;
 
-    public EbankService(BankAccountRepository accountRepository){
+    public EbankService(BankAccountRepository accountRepository, CustomerRestClient customerRestClient){
         this.accountRepository = accountRepository;
+        this.customerRestClient = customerRestClient;
     }
     public List<BankAccount> getAllBankAccount(){
         return accountRepository.findAll();
     }
 
     public BankAccount getBankAccountById(String id){
-        return accountRepository.findById(id)
+        BankAccount bankAccount = accountRepository.findById(id)
                 .orElseThrow(() -> new RuntimeException("Account not Found"));
+        bankAccount.setCustomer(customerRestClient.getCustomerById(bankAccount.getCustomerId()));
+        return bankAccount;
     }
 
     public BankAccount save(BankAccount bankAccount){
+        try {
+        Customer customer = customerRestClient.getCustomerById(bankAccount.getCustomerId());
         bankAccount.setId(UUID.randomUUID().toString());
         bankAccount.setCreatedAt(new Date());
         return accountRepository.save(bankAccount);
+        } catch (Exception e) {
+            throw new RuntimeException(e.getMessage());
+        }
     }
 }
