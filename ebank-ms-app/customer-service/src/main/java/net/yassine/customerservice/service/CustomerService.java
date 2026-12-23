@@ -2,6 +2,8 @@ package net.yassine.customerservice.service;
 
 import net.yassine.customerservice.entities.Customer;
 import net.yassine.customerservice.repository.CustomerRepository;
+import org.springframework.ai.mcp.annotation.McpTool;
+import org.springframework.ai.mcp.annotation.McpToolParam;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -14,16 +16,19 @@ public class CustomerService {
         this.customerRepository = customerRepository;
     }
 
+    @McpTool(description = "Get All custoemrs")
     public List<Customer> getAllCustomers(){
         return customerRepository.findAll();
     }
 
-    public Customer findCustomerById(Long id){
+    @McpTool(description = "find a customer by id")
+    public Customer findCustomerById(@McpToolParam(description = "the customer id") Long id){
         return customerRepository.findById(id)
                 .orElseThrow(() -> new RuntimeException("Customer Not Found"));
     }
 
-    public Customer saveCustomer(Customer customer){
+    @McpTool(description = "save a new customer")
+    public Customer saveCustomer(@McpToolParam(description = "The customer to save(name,email)") Customer customer){
         return customerRepository.save(customer);
     }
 }
