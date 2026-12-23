@@ -4,7 +4,9 @@ import net.yassine.customerservice.entities.Customer;
 import net.yassine.customerservice.repository.CustomerRepository;
 import org.springframework.ai.mcp.annotation.McpTool;
 import org.springframework.ai.mcp.annotation.McpToolParam;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
+import org.springframework.web.server.ResponseStatusException;
 
 import java.util.List;
 
@@ -24,7 +26,7 @@ public class CustomerService {
     @McpTool(description = "find a customer by id")
     public Customer findCustomerById(@McpToolParam(description = "the customer id") Long id){
         return customerRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Customer Not Found"));
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Customer Not Found"));
     }
 
     @McpTool(description = "save a new customer")
